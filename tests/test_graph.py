@@ -502,6 +502,39 @@ class TestLangGraphWorkflow(unittest.TestCase):
             with self.assertRaises(ValueError):
                 analyze_logs("some traceback", "org/repo")
 
+    def test_webhook_ignores_fix_workflow_branch_failure(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from routes.webhooks import router as webhook_router
+
+        test_app = FastAPI()
+        test_app.include_router(webhook_router)
+        client = TestClient(test_app)
+
+        payload = {
+            "action": "completed",
+            "repository": {"full_name": "org/repo"},
+            "workflow_run": {
+                "id": 404,
+                "status": "completed",
+                "conclusion": "failure",
+                "head_branch": "fix/workflow-123",
+            },
+        }
+        with (
+            patch.dict(os.environ, {"GITHUB_WEBHOOK_SECRET": ""}, clear=False),
+            patch("agents.orchestrator.handle_workflow_failure") as mock_handler,
+        ):
+            resp = client.post(
+                "/webhook/github",
+                json=payload,
+                headers={"X-GitHub-Event": "workflow_run"},
+            )
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["status"], "ignored")
+        mock_handler.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
