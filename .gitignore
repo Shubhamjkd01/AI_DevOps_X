@@ -32,3 +32,11 @@ out.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Runtime Data & Memory State
+episodic_patch_memory.json
+failure_patterns.json
+hot_zones.json
+knowledge_base.json
+mastery_scores.json
+rl_scores.json

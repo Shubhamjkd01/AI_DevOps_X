@@ -64,13 +64,7 @@ python check_setup.py
 # Option A: 1-Command All-in-One Runner (Starts both Backend & Dashboard)
 python run_local.py
 
-# Option B: Double-click launcher (Windows)
-start.bat
-
-# Option C: Shell script (macOS / Linux)
-chmod +x start.sh && ./start.sh
-
-# Option D: Run manually in 2 separate terminals:
+# Option B: Run manually in 2 separate terminals:
 # Terminal 1: python -m uvicorn server.app:app --host 0.0.0.0 --port 7860 --reload
 # Terminal 2: python -m streamlit run dashboard.py --server.port 8501
 ```
@@ -84,9 +78,9 @@ Access your services:
 
 ## 🧪 Instant Dry-Run Verification (No GitHub setup required)
 
-To test the entire AI reasoning, AST validator, and FAISS memory pipeline immediately without waiting for a real GitHub failure:
+With the backend running on `http://localhost:7860`, trigger a simulated GitHub Actions failure webhook:
 ```bash
-python scripts/test_webhook_local.py
+python scripts/trigger.py syntax
 ```
 Watch the engine intercept the crash, query Gemini, validate the AST syntax tree, and record the fix.
 

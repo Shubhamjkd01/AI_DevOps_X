@@ -6,17 +6,17 @@ description: Running the Autonomous DevOps CI Fixing System Presentation flow fo
 
 Follow these steps exactly to run the full presentation of your GitHub repair agents.
 
-1. **Start the Tracing Dashboard**
-   Open a terminal in the `github_agent_backend` directory and run the Streamlit tracer:
+1. **Start the Stack (Backend + Dashboard)**
+   Open a terminal in the repository root and run:
    ```powershell
-   python -m streamlit run dashboard.py
+   python run_local.py
    ```
-   *This will pop open a browser window displaying the live execution telemetry.*
+   *This starts the FastAPI backend on port `7860` and the Streamlit dashboard on port `8501`.*
 
 2. **Trigger the Pipeline**
-   Open a second terminal in the same directory and execute the backend engine:
+   Open a second terminal in the same directory and send a simulated failure webhook:
    ```powershell
-   python run_everything.py
+   python scripts/trigger.py syntax
    ```
 
 3. **Observe the Agentic Actions**
