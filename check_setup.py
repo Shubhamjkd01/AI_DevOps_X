@@ -156,7 +156,7 @@ def main():
         print(f"  {BOLD}Option B (Separate):{RESET}")
         print("    Terminal 1 (Backend):    python -m uvicorn server.app:app --host 0.0.0.0 --port 7860 --reload")
         print("    Terminal 2 (Dashboard):  python -m streamlit run dashboard.py --server.port 8501")
-        print(f"  {BOLD}Option C (Dry-run test):{RESET} python scripts/test_webhook_local.py\n")
+        print(f"  {BOLD}Option C (Trigger demo):{RESET} python scripts/trigger.py syntax\n")
     else:
         print(f"{YELLOW}{BOLD}Please fix the highlighted issues above to complete setup.{RESET}\n")
 
