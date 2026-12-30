@@ -62,10 +62,6 @@ class TestLangGraphWorkflow(unittest.TestCase):
         self.env_patcher = patch.dict(os.environ, {"DRY_RUN_MODE": "false"}, clear=False)
         self.env_patcher.start()
 
-        # Avoid real sleeps in validator regression simulation
-        self.sleep_patcher = patch("agents.validator.time.sleep", return_value=None)
-        self.sleep_patcher.start()
-
         # Avoid creating hot_zones.json during analyzer runs
         self.hot_zone_patcher = patch("agents.analyzer.track_failure_trend", return_value=False)
         self.hot_zone_patcher.start()
@@ -91,7 +87,6 @@ class TestLangGraphWorkflow(unittest.TestCase):
         self.similar_patcher.stop()
         self.curriculum_patcher.stop()
         self.hot_zone_patcher.stop()
-        self.sleep_patcher.stop()
         self.env_patcher.stop()
 
     def _github_patches(self, file_tree=None, file_content=ORIGINAL_CODE, pr_url="https://github.com/org/repo/pull/42"):

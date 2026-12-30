@@ -6,7 +6,7 @@
 [![Zero-Trust Security](https://img.shields.io/badge/Security-Zero--Trust%20AST%20Guard-10B981.svg)](https://github.com/Shubhamjkd01/aidevops-portal)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-An open-source, autonomous self-healing DevOps engine that intercepts **GitHub Actions CI/CD failures**, triages error logs using **Google Gemini 2.5 Pro / Gemma 4**, validates code safety with an **Abstract Syntax Tree (AST) Hallucination Guard**, consults **FAISS 768-dim episodic memory**, and automatically deploys tested, ready-to-merge **Pull Requests** in seconds.
+An open-source, autonomous self-healing DevOps engine that intercepts **GitHub Actions CI/CD failures**, triages error logs using **Google Gemini 2.5 Pro / Gemma 4**, validates code syntax and safety with an **Abstract Syntax Tree (AST) Hallucination Guard**, consults **FAISS 768-dim episodic memory**, and automatically opens **Pull Requests** validated for syntax and safety (no automated regression tests run).
 
 ---
 
@@ -119,7 +119,7 @@ ngrok http 7860
 * **Zero Code Retention:** Source code is never stored in databases or disks. Processed ephemerally in RAM.
 * **Never Trained On:** Stack traces are never used to train or fine-tune AI models.
 * **One-Way Webhooks:** Webhook payloads contain run metadata only; they have zero read/clone access to private repositories.
-* **AST Safety Gate:** Every patch passes `ast.parse()` to block malicious system calls (`os.system`, `subprocess`, `eval`).
+* **Syntax & Safety Gate Only:** Python patches are checked with `ast.parse()`, `py_compile`, and regex safety rules (blocking `subprocess`, `pty`, `shutil`, `os.system`, and `shutil.rmtree`). Non-Python files are only checked to be non-empty. No automated regression test suite is executed.
 * **Human-in-the-Loop:** The agent **never pushes directly to `main`**; it only submits a Pull Request for human review and approval.
 
 ---

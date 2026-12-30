@@ -40,7 +40,7 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
     confidence_display = f"\n\n### 🤖 Fixed by {model_used}\n"
     confidence_display += f"**Model:** `{model_used}` (Google Gemma 4 Open-Weights)\n"
     confidence_display += f"**Priority:** {priority} 🚨\n"
-    confidence_display += f"**Fix Summary:** Real Validation passed. Replaced `{fix_data.get('file_path')}` directly.\n"
+    confidence_display += f"**Fix Summary:** Syntax and safety checks passed. Replaced `{fix_data.get('file_path')}` directly.\n"
     confidence_display += f"**Diff:** Review the full native file diff in the GitHub PR *Files Changed* tab.\n"
     
     confidence_display += f"**Confidence Score:** {confidence_score * 100:.0f}% \n"
@@ -50,7 +50,7 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
     if fix_data.get('needs_refactor'):
         confidence_display += f"\n> [!CAUTION]\n> **HOT ZONE ALERT:** `{fix_data.get('file_path')}` has failed 3+ times recently. A full architectural REFACTOR is recommended instead of continued hotfixes.\n"
         
-    confidence_display += f"\n**Sandbox Check:** ✅ AST Compliant & Regression Pass\n\n"
+    confidence_display += f"\n**Sandbox Check:** ✅ Syntax & Safety Check Passed (no automated regression tests)\n\n"
     
     # 3-Tier Confidence Routing
     if confidence_score >= 0.7:
@@ -73,7 +73,7 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
     sales_pitch += "### 🛠️ OpenEnv Sandbox Validation\n"
     sales_pitch += "1. Runs in Docker sandbox\n"
     sales_pitch += "2. Cannot touch production directly\n"
-    sales_pitch += "3. Strict regression fault-tolerance enabled\n"
+    sales_pitch += "3. Checks syntax and safety only (no automated regression tests)\n"
 
     full_body = llm_response + confidence_display + sales_pitch
 
