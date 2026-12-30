@@ -90,11 +90,15 @@ class TestLangGraphWorkflow(unittest.TestCase):
         self.env_patcher.stop()
 
     def _github_patches(self, file_tree=None, file_content=ORIGINAL_CODE, pr_url="https://github.com/org/repo/pull/42"):
+        fake_client = MagicMock()
+        fake_repo = MagicMock()
+        fake_repo.default_branch = "main"
+        fake_client.get_repo.return_value = fake_repo
         return [
             patch("services.github.fetch_workflow_logs", return_value="SyntaxError: expected ':'"),
             patch("services.github.get_repo_file_tree", return_value=file_tree or ["main.py"]),
             patch("services.github.get_file_content", return_value=file_content),
-            patch("services.github.get_github_client", return_value=None),
+            patch("services.github.get_github_client", return_value=fake_client),
             patch("agents.pr_agent.create_branch"),
             patch("agents.pr_agent.modify_file"),
             patch("agents.pr_agent.create_pull_request", return_value=pr_url),
@@ -470,6 +474,33 @@ class TestLangGraphWorkflow(unittest.TestCase):
         mock_create_pr.assert_not_called()
         mock_save_fail.assert_called_once()
         mock_log_failure.assert_called_once()
+
+    def test_github_helpers_raise_without_token(self):
+        from services import github
+
+        with patch("services.github.get_github_client", return_value=None):
+            with self.assertRaises(ValueError):
+                github.get_repo_file_tree("org/repo")
+            with self.assertRaises(ValueError):
+                github.get_file_content("org/repo", "main.py")
+            with self.assertRaises(ValueError):
+                github.create_branch("org/repo", "main", "fix/workflow-1")
+            with self.assertRaises(ValueError):
+                github.modify_file("org/repo", "main.py", "fix/workflow-1", "x = 1", "msg")
+            with self.assertRaises(ValueError):
+                github.create_pull_request("org/repo", "title", "fix/workflow-1", "main", "body")
+            with self.assertRaises(ValueError):
+                github.create_issue("org/repo", "title", "body")
+
+    def test_analyzer_raises_on_unparseable_output(self):
+        from agents.analyzer import analyze_logs
+
+        with (
+            patch("services.github.get_repo_file_tree", return_value=["main.py"]),
+            patch("agents.analyzer.query_llm", return_value="not valid json"),
+        ):
+            with self.assertRaises(ValueError):
+                analyze_logs("some traceback", "org/repo")
 
 
 if __name__ == "__main__":

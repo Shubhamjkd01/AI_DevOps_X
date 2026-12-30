@@ -14,12 +14,10 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
     
     from services.github import get_github_client
     g = get_github_client()
-    
-    if g:
-        repo = g.get_repo(repo_full_name)
-        base_branch = repo.default_branch
-    else:
-        base_branch = "main"
+    if not g:
+        raise ValueError("GITHUB_TOKEN is missing")
+    repo = g.get_repo(repo_full_name)
+    base_branch = repo.default_branch
         
     new_branch = f"fix/workflow-{run_id}"
     
@@ -52,28 +50,25 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
         
     confidence_display += f"\n**Sandbox Check:** ✅ Syntax & Safety Check Passed (no automated regression tests)\n\n"
     
-    # 3-Tier Confidence Routing
+    # Route PR draft status by confidence score (human review is always required)
     if confidence_score >= 0.7:
         is_draft = False
-        routing_directive = "✅ **AUTO-MERGE APPROVED:** High Confidence RAG Match (>0.7)"
+        routing_directive = "Ready for human review (confidence >= 0.7)."
     elif confidence_score >= 0.5:
         is_draft = True
-        routing_directive = "⚠️ **HUMAN REVIEW REQUIRED:** Medium Confidence (0.5 - 0.7)"
+        routing_directive = "Opened as draft for human review (confidence 0.5 - 0.7)."
     else:
         is_draft = True
-        routing_directive = "🚨 **ESCALATION ALERT:** Low Confidence (<0.5). Notification sent to On-Call Slack!"
-        logger.warning("[ALERT] Sending Email/Slack to On-Call Engineer: Confidence extremely low!")
+        routing_directive = "Opened as draft for human review (low confidence < 0.5)."
 
     # Sales Pitch / Hackathon points
     sales_pitch = "---\n"
-    sales_pitch += "### 🛡️ 3-Tier Safety Routing Layer\n"
+    sales_pitch += "### PR Routing\n"
     sales_pitch += f"> {routing_directive}\n\n"
-    sales_pitch += "### 🧠 Why AI > Rule-based\n"
-    sales_pitch += "> Traditional systems rely on regex/log rules. Our system uses contextual reasoning across logs + codebase.\n\n"
-    sales_pitch += "### 🛠️ OpenEnv Sandbox Validation\n"
-    sales_pitch += "1. Runs in Docker sandbox\n"
-    sales_pitch += "2. Cannot touch production directly\n"
-    sales_pitch += "3. Checks syntax and safety only (no automated regression tests)\n"
+    sales_pitch += "### Checks Performed\n"
+    sales_pitch += "1. Python files: AST syntax check, py_compile check, and regex safety checks.\n"
+    sales_pitch += "2. Other files: non-empty content check only.\n"
+    sales_pitch += "3. No automated regression tests or Docker sandbox execution were run.\n"
 
     full_body = llm_response + confidence_display + sales_pitch
 
