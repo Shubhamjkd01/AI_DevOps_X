@@ -5,7 +5,7 @@ import re
 
 logger = logging.getLogger(__name__)
 
-def generate_fix(analysis: dict, repo_full_name: str, llm_priority: str = None, curriculum_level: str = "warmup") -> dict:
+def generate_fix(analysis: dict, repo_full_name: str, llm_priority: str = None, curriculum_level: str = "warmup", feedback: str = None) -> dict:
     """
     Generates a patch-based code fix utilizing RL memory and Repo Context.
     """
@@ -42,11 +42,15 @@ def generate_fix(analysis: dict, repo_full_name: str, llm_priority: str = None, 
     current_code = get_file_content(repo_full_name, file_path)
     
     repo_context = f"\n[REPO CONTEXT]: Architecting patch for {repo_full_name}. File executing on: {file_path}.\n[CURRENT FILE SOURCE CODE:]\n{current_code}\n[END SOURCE CODE]\n"
+
+    feedback_context = ""
+    if feedback:
+        feedback_context = f"\n[PREVIOUS ATTEMPT FEEDBACK]\nYour previous fix attempt failed review for this reason:\n{feedback}\nAddress this issue directly in the new fix.\n[END FEEDBACK]\n"
     
     prompt = f"""You are a Fix Generator Agent.
 {episodic_context}
 {repo_context}
-
+{feedback_context}
 Root Error Log: 
 {analysis['error']}
 
@@ -115,6 +119,7 @@ Just the raw code so it can be written directly back to the file.
     fix_data = {
         "file_path": file_path,
         "content": full_code, # Sent to GitHub wrapper to physically overwrite the branch file
+        "original_code": current_code,
         "model_used": model_used,
         "explanation": explanation,
         "patch_explanation": patch_explanation,

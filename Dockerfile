@@ -23,10 +23,11 @@ RUN uv pip install --system fastapi uvicorn pydantic requests pygithub streamlit
 # Copy the rest of the application
 COPY . .
 
-# Verify graders are importable at build time (fail-fast)
+# Verify graders and LangGraph workflow are importable at build time (fail-fast)
 RUN python -c "from tasks.task_1.grader import grade; print('task_1 grader OK:', grade(action_type='analyze'))"
 RUN python -c "from tasks.task_2.grader import grade; print('task_2 grader OK:', grade(action_type='analyze'))"
 RUN python -c "from tasks.task_3.grader import grade; print('task_3 grader OK:', grade(action_type='analyze'))"
+RUN python -c "from workflow.graph import workflow_graph; print('workflow graph OK:', type(workflow_graph).__name__)"
 
 # Expose the port for the OpenEnv Agent API (Hugging Face Default)
 EXPOSE 7860
