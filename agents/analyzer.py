@@ -3,6 +3,8 @@ import json
 import os
 from services.llm import query_llm
 
+logger = logging.getLogger(__name__)
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOT_ZONES_FILE = os.path.join(BASE_DIR, "hot_zones.json")
 
