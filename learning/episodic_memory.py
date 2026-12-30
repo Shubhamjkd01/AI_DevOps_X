@@ -102,7 +102,7 @@ def penalize_latest_patch():
         metadata[-1]["accepted"] = False
         with open(KNOWLEDGE_BASE_FILE, "w") as f:
             json.dump(metadata, f, indent=4)
-        logger.info("Rollback Agent: Penalized the most recent AI patch in FAISS memory.")
+        logger.info("Episodic Memory: Penalized the most recent AI patch in FAISS memory.")
 
 def save_patch_memory(error: str, patch: str, reward: float = 1.0, failure_category: str = "Unknown", pr_url: str = "", model_used: str = ""):
     global index, metadata

@@ -69,15 +69,9 @@ Return ONLY a valid JSON object with EXACTLY these keys:
             cleaned = response.replace("```json", "").replace("```", "").strip()
             analysis = json.loads(cleaned)
     except Exception as e:
-        logger.warning(f"Analyzer: Using smart extraction fallback: {e}")
-        analysis = {
-            "priority": "HIGH",
-            "confidence": 0.90,
-            "file_path": "main.py",
-            "error": "Pipeline execution failed",
-            "why": "Extracted triage context from failing logs",
-            "failure_category": "SyntaxError"
-        }
+        error_msg = f"Analyzer: Failed to parse LLM response as valid JSON: {e}"
+        logger.error(error_msg)
+        raise ValueError(error_msg) from e
         
     analysis["needs_refactor"] = track_failure_trend(analysis.get("file_path"))
     logger.info(f"Analyzer Agent Output: [Priority: {analysis['priority']}] [{analysis.get('failure_category', 'Unknown')}] Confidence {analysis['confidence']} - {analysis['error']}")

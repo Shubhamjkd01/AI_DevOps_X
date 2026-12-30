@@ -30,7 +30,7 @@ if not os.path.exists(env_path) and os.path.exists(example_path):
     print("[*] Created .env from .env.example template.")
 
 print("=" * 60)
-print("⚡ AIDEVOPS — Starting Autonomous Self-Healing Stack")
+print("AI_DevOps_X - Starting backend and dashboard")
 print("=" * 60)
 print("  Backend API:         http://localhost:7860")
 print("  Interactive UI:      http://localhost:8501")

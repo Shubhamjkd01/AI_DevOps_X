@@ -94,7 +94,7 @@ def judge(state: WorkflowState) -> dict:
         original_code=state.get("original_code", ""),
     )
     logger.info(
-        f"Workflow: 3-Tier LLM Judge Score: {judge_score} | Reason: {judge_explanation}"
+        f"Workflow: LLM Judge Score: {judge_score} | Reason: {judge_explanation}"
     )
 
     updated_fix_data = dict(state["fix_data"])

@@ -77,14 +77,8 @@ def get_mock_response(prompt: str) -> str:
     if "PR Agent" in prompt or "PR title" in prompt.lower():
         return "## Automated CI/CD Fix\n\nThis PR resolves a syntax error detected in the CI pipeline.\n\n**Root Cause:** Missing `:` after function signature\n**Impact:** Build failure / Import error\n**Resolution:** Added required colon"
     
-    if "Predictor Agent" in prompt:
-        return "Prediction: Safe\nReason: No obvious syntax errors or version mismatches detected in commit diff.\nConfidence: 85%"
-    
     if "Self-Improvement" in prompt or "pipeline_bug" in prompt.lower():
         return '{"is_pipeline_bug": false, "description": "The failure is caused by code logic, not a pipeline infrastructure bug."}'
-    
-    if "Adversarial" in prompt:
-        return '[{"title": "Compound Syntax + Import Error", "description": "Missing colon combined with circular import", "primary_failure": "SyntaxError in main.py", "secondary_failure": "ImportError in utils.py", "red_herring": "DeprecationWarning", "mock_logs": "SyntaxError: expected colon"}]'
     
     if "Fix Generator" in prompt or "corrected code" in prompt.lower() or "raw code" in prompt.lower():
         return (

@@ -49,32 +49,30 @@ async def github_webhook(request: Request):
         if action == "completed" and conclusion == "failure":
             repo_name = payload.get("repository", {}).get("full_name")
             run_id = workflow_run.get("id")
-            head_commit = workflow_run.get("head_commit", {})
-            
-            author_email = head_commit.get("author", {}).get("email", "")
-            author_name = head_commit.get("author", {}).get("name", "")
-            
-            if "agent" in author_email.lower() or "ai" in author_name.lower():
-                logger.warning(f"ROLLBACK AGENT TRIGGERED! Run {run_id} failed immediately after AI patch.")
-                from agents.rollback_agent import trigger_rollback
-                commit_sha = head_commit.get("id")
-                
-                # Dynamic hook for multi-repo rollback isolation
-                import threading
-                threading.Thread(target=trigger_rollback, args=(repo_name, commit_sha)).start()
-                return {"status": "rollback_triggered", "repo": repo_name, "commit": commit_sha}
-            
-            logger.info(f"Detected failed workflow {run_id} in {repo_name}. Triggering orchestrator.")
+            head_branch = workflow_run.get("head_branch", "")
+
+            if head_branch.startswith("fix/workflow-"):
+                logger.info(
+                    f"Ignoring failed workflow {run_id} on automated fix branch '{head_branch}' to avoid a repair loop."
+                )
+                return {
+                    "status": "ignored",
+                    "reason": f"Ignored failure on branch '{head_branch}' to avoid a repair loop.",
+                    "run_id": run_id,
+                    "repo": repo_name,
+                }
+
+            logger.info(f"Detected failed workflow {run_id} in {repo_name}. Triggering workflow handler.")
             from agents.orchestrator import handle_workflow_failure
             import threading
-            
+
             mock_fail_type = payload.get("mock_fail_type")
             llm_priority = payload.get("llm_priority")
-            
+
             # Run orchestrator in the background to avoid blocking the webhook response
             thread = threading.Thread(target=handle_workflow_failure, args=(repo_name, run_id, mock_fail_type, llm_priority))
             thread.start()
-            
+
             return {"status": "triggered", "run_id": run_id, "repo": repo_name}
             
     if event == "pull_request":
