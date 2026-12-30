@@ -54,12 +54,12 @@ def evaluate_patch(
     original_code: str = "",
 ) -> tuple[float, str]:
     """
-    3-Tier LLM Judge system using LangChain (prompt template, Gemma model wrapper, JSON parser).
-    Determines patch quality based on progressive standards.
+    LLM Judge using LangChain (prompt template, Gemma model wrapper, JSON parser).
+    Adjusts review strictness from mastery_score.
     Returns (score, explanation). Unreadable replies are treated as rejections (0.0).
     """
     persona, rules = _get_judge_persona(mastery_score)
-    logger.info(f"3-Tier Judge Activated: Using {persona} (Mastery: {mastery_score})")
+    logger.info(f"LLM Judge: Using {persona} (Mastery: {mastery_score})")
 
     resolved_original = original_code if original_code else fix_data.get("original_code", "")
     model = RunnableLambda(lambda prompt_value: str(query_llm(prompt_value.to_string())))
@@ -91,5 +91,5 @@ def evaluate_patch(
         return score, exp
     except Exception as e:
         reason = f"Judge reply could not be parsed as valid JSON: {e}"
-        logger.warning(f"3-Tier Judge: Treating unreadable reply as rejection. {reason}")
+        logger.warning(f"LLM Judge: Treating unreadable reply as rejection. {reason}")
         return 0.0, reason

@@ -29,26 +29,26 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
     from services.llm import get_last_model_used
     model_used = fix_data.get("model_used") or get_last_model_used()
     
-    # Build Hackathon Winning PR Body
+    # Build PR body
     reason = fix_data.get("explanation", "Identified issue in logs")
     priority = fix_data.get("priority", "HIGH")
     conf_math = fix_data.get("conf_reason", "")
     confidence_score = fix_data.get('confidence', 0.85)
     
-    confidence_display = f"\n\n### 🤖 Fixed by {model_used}\n"
-    confidence_display += f"**Model:** `{model_used}` (Google Gemma 4 Open-Weights)\n"
-    confidence_display += f"**Priority:** {priority} 🚨\n"
-    confidence_display += f"**Fix Summary:** Syntax and safety checks passed. Replaced `{fix_data.get('file_path')}` directly.\n"
-    confidence_display += f"**Diff:** Review the full native file diff in the GitHub PR *Files Changed* tab.\n"
+    confidence_display = f"\n\n### Fixed by {model_used}\n"
+    confidence_display += f"**Model:** `{model_used}` (Google Gemma 4)\n"
+    confidence_display += f"**Priority:** {priority}\n"
+    confidence_display += f"**Fix Summary:** Replaced `{fix_data.get('file_path')}`.\n"
+    confidence_display += f"**Diff:** Review the file diff in the *Files Changed* tab.\n"
     
-    confidence_display += f"**Confidence Score:** {confidence_score * 100:.0f}% \n"
+    confidence_display += f"**Confidence Score:** {confidence_score * 100:.0f}%\n"
     confidence_display += f"**Memory Alignment:** {conf_math}\n"
     confidence_display += f"**Explainer:** {fix_data.get('patch_explanation', reason)}\n"
     
     if fix_data.get('needs_refactor'):
-        confidence_display += f"\n> [!CAUTION]\n> **HOT ZONE ALERT:** `{fix_data.get('file_path')}` has failed 3+ times recently. A full architectural REFACTOR is recommended instead of continued hotfixes.\n"
+        confidence_display += f"\n> **Hot Zone:** `{fix_data.get('file_path')}` has failed 3+ times recently. Consider refactoring it instead of applying repeated fixes.\n"
         
-    confidence_display += f"\n**Sandbox Check:** ✅ Syntax & Safety Check Passed (no automated regression tests)\n\n"
+    confidence_display += f"\n**Check:** Syntax and safety checks passed for `.py` files (non-empty check for other files). No automated regression tests run.\n\n"
     
     # Route PR draft status by confidence score (human review is always required)
     if confidence_score >= 0.7:
@@ -61,16 +61,15 @@ def create_fix_pr(repo_full_name: str, fix_data: dict, run_id: int) -> str:
         is_draft = True
         routing_directive = "Opened as draft for human review (low confidence < 0.5)."
 
-    # Sales Pitch / Hackathon points
-    sales_pitch = "---\n"
-    sales_pitch += "### PR Routing\n"
-    sales_pitch += f"> {routing_directive}\n\n"
-    sales_pitch += "### Checks Performed\n"
-    sales_pitch += "1. Python files: AST syntax check, py_compile check, and regex safety checks.\n"
-    sales_pitch += "2. Other files: non-empty content check only.\n"
-    sales_pitch += "3. No automated regression tests or Docker sandbox execution were run.\n"
+    pr_footer = "---\n"
+    pr_footer += "### PR Routing\n"
+    pr_footer += f"> {routing_directive}\n\n"
+    pr_footer += "### Checks Performed\n"
+    pr_footer += "1. Python files: AST syntax check, py_compile check, and regex safety checks.\n"
+    pr_footer += "2. Other files: non-empty content check only.\n"
+    pr_footer += "3. No automated regression tests or Docker sandbox execution were run.\n"
 
-    full_body = llm_response + confidence_display + sales_pitch
+    full_body = llm_response + confidence_display + pr_footer
 
     pr_url = create_pull_request(repo_full_name, "Automated Fix for CI Failure", new_branch, base_branch, full_body, labels=["AI-generated"], draft=is_draft)
     

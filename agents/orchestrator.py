@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 def handle_workflow_failure(repo_full_name: str, run_id: int, mock_fail_type: str = None, llm_priority: str = None):
     """
-    Orchestrates the enterprise agents via the LangGraph workflow to handle a workflow failure.
+    Runs the LangGraph workflow to handle a CI workflow failure.
     """
     start_time = time.time()
     logger.info(f"Orchestrator: Handling workflow failure for {repo_full_name} run {run_id}")
